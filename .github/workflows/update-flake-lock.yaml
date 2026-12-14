@@ -4,8 +4,13 @@ on:
   schedule:
     - cron: "0 0 * * 0" # runs weekly on Sunday at 00:00
 
+permissions: {}
+
 jobs:
   update-flake-lock:
+    permissions:
+      contents: write
+      pull-requests: write
     strategy:
       matrix:
         lock-file-dir:
@@ -19,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Generate Github App Token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: github-app-token
         with:
           client-id: ${{ vars.NIXOS_ASIA_APP_ID }}
@@ -27,11 +32,13 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@c8249a3f7a40404c74628cf4686960563414c544 # main
       - name: Update flake.lock
-        uses: DeterminateSystems/update-flake-lock@main
+        uses: DeterminateSystems/update-flake-lock@3416ece8e0dff9fb7285f97655cd24c6f14167eb # main
         id: update-flake-lock
         with:
           commit-msg: "chore(${{ matrix.lock-file-dir }}): Update flake.lock"
@@ -47,6 +54,7 @@ jobs:
           path-to-flake-dir: "${{ matrix.lock-file-dir }}"
           branch: "update_flake_lock_${{ matrix.lock-file-dir }}"
           token: ${{ steps.github-app-token.outputs.token }}
-      - run: "gh pr merge --auto --rebase --delete-branch ${{ steps.update-flake-lock.outputs.pull-request-number }}"
+      - run: gh pr merge --auto --rebase --delete-branch "$PR_NUMBER"
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.update-flake-lock.outputs.pull-request-number }}

@@ -14,6 +14,8 @@ on:
       - main
   pull_request:
 
+permissions: {}
+
 jobs:
   devour-flake:
     name: "devour-flake (${{ matrix.os }}, ${{ matrix.flake.name }})"
@@ -48,12 +50,14 @@ jobs:
       contents: read
       actions: write # cache-nix-action's purge: true requires it
     steps:
-      - uses: actions/checkout@v4
-      - uses: nixbuild/nix-quick-install-action@v34
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: nixbuild/nix-quick-install-action@2c9db80fb984ceb1bcaa77cdda3fdf8cfba92035 # v34
         with:
           # Same as `om ci run --extra-access-tokens` in the old workflow.
           nix_conf: extra-access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-      - uses: nix-community/cache-nix-action@v6
+      - uses: nix-community/cache-nix-action@135667ec418502fa5a3598af6fb9eb733888ce6a # v6.1.3
         with:
           primary-key: nix-${{ runner.os }}-${{ hashFiles('**/flake.lock') }}
           restore-prefixes-first-match: nix-${{ runner.os }}-
