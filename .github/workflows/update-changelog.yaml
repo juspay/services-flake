@@ -14,6 +14,8 @@ jobs:
         with:
           client-id: ${{ vars.NIXOS_ASIA_APP_ID }}
           private-key: ${{ secrets.NIXOS_ASIA_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
